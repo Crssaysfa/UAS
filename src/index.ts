@@ -201,4 +201,75 @@ function tampilkanSatu(mhs: Mahasiswa): void {
 for (const mhs of daftarMahasiswa) {
     tampilkanSatu(mhs);
 }
-// ============================================================
+
+// ---------- BLOK 5: FUNGSI PERHITUNGAN ----------
+// Fungsi untuk menghitung nilai akhir (mengembalikan hasil hitung)
+function hitungNilaiAkhir(tugas: number, uts: number, uas: number): number {
+    let nilaiAkhir: number = 0;                // mulai dari 0
+    nilaiAkhir += tugas * BOBOT_TUGAS / 100;   // tambah nilai dari tugas
+    nilaiAkhir += uts * BOBOT_UTS / 100;       // tambah nilai dari UTS
+    nilaiAkhir += uas * BOBOT_UAS / 100;       // tambah nilai dari UAS
+    nilaiAkhir -= nilaiAkhir % 1;              // buang angka di belakang koma
+    return nilaiAkhir;
+}
+
+// Fungsi untuk menentukan huruf mutu (memakai switch)
+function tentukanHuruf(nilaiAkhir: number): string {
+    let huruf: string = "E";
+    const puluhan: number = (nilaiAkhir - nilaiAkhir % 10) / 10;   // contoh: 85 jadi 8
+
+    switch (puluhan) {
+        case 10:            // nilai 100
+        case 9:             // nilai 90-99
+        case 8:             // nilai 80-89 (tiga case ini hasilnya sama)
+            huruf = "A";
+            break;
+        case 7:             // nilai 70-79
+            huruf = "B";
+            break;
+        case 6:             // nilai 60-69
+            huruf = "C";
+            break;
+        case 5:             // nilai 50-59
+            huruf = "D";
+            break;
+        default:            // nilai di bawah 50
+            huruf = "E";
+            break;
+    }
+    return huruf;
+}
+
+// Fungsi untuk menentukan status lulus atau tidak (if bersarang 3 tingkat)
+function tentukanStatus(persenHadir: number, nilaiAkhir: number, nilaiUAS: number): string {
+    if (persenHadir >= MIN_HADIR) {               // tingkat 1: kehadiran cukup
+        if (nilaiAkhir >= NILAI_LULUS) {          // tingkat 2: nilai akhir cukup
+            if (nilaiUAS >= MIN_NILAI_UAS) {      // tingkat 3: nilai UAS cukup
+                return "Lulus";
+            } else {
+                return "Tidak lulus (nilai UAS kurang)";
+            }
+        } else {
+            return "Tidak lulus (nilai akhir kurang)";
+        }
+    } else {
+        return "Tidak lulus (kehadiran kurang)";
+    }
+}
+
+// Fungsi untuk menghitung rata-rata nilai akhir semua mahasiswa
+function hitungRataRata(daftar: Mahasiswa[]): number {
+    if (daftar.length === 0) {     // kalau datanya kosong
+        return 0;
+    }
+    let total: number = 0;
+    for (const mhs of daftar) {    // ambil mahasiswa satu per satu
+        total += nilaiAkhirMhs(mhs);
+    }
+    let rata: number = total;
+    rata /= daftar.length;         // bagi dengan jumlah data
+    rata *= 100;                   // dikali 100 supaya 2 angka di belakang koma ikut dibulatkan
+    rata = Math.round(rata);       // dibulatkan
+    rata /= 100;                   // dikembalikan lagi
+    return rata;
+}
