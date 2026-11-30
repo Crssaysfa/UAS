@@ -72,6 +72,66 @@ function tanyaAngka(pertanyaan: string, min: number, max: number, bulat: boolean
     }
 }
 
+// Fungsi untuk meminta teks dari pengguna, diulang terus kalau kosong
+function tanyaTeks(pertanyaan: string): string {
+    while (true) {
+        const jawaban: string = readlineSync.question(pertanyaan).trim();
+        if (jawaban === "") {
+            console.log("Tidak boleh kosong.");
+        } else {
+            return jawaban;
+        }
+    }
+}
+
+// Fungsi untuk mengecek apakah NIM sudah ada di daftar (true kalau sudah ada)
+function nimSudahAda(nim: string): boolean {
+    for (const mhs of daftarMahasiswa) {
+        if (mhs.nim === nim) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Fungsi untuk menambah data mahasiswa baru
+function tambahData(): void {
+    console.log("");
+    console.log("--- TAMBAH DATA MAHASISWA ---");
+
+    // NIM tidak boleh sama dengan data yang sudah ada
+    let nim: string = tanyaTeks("NIM                  : ");
+    while (nimSudahAda(nim)) {
+        console.log("NIM " + nim + " sudah terdaftar, gunakan NIM lain.");
+        nim = tanyaTeks("NIM                  : ");
+    }
+
+    const nama: string = tanyaTeks("Nama                 : ");
+    const matkul: string = tanyaTeks("Mata kuliah         : ");
+    const nilaiTugas: number = tanyaAngka("Nilai tugas (0-100)  : ", 0, 100, false);
+    const nilaiUTS: number = tanyaAngka("Nilai UTS (0-100)    : ", 0, 100, false);
+    const nilaiUAS: number = tanyaAngka("Nilai UAS (0-100)    : ", 0, 100, false);
+    const hadir: number = tanyaAngka("Jumlah hadir (0-" + TOTAL_PERTEMUAN + ")  : ", 0, TOTAL_PERTEMUAN, true);
+
+    const mhsBaru: Mahasiswa = {
+        id: idBerikutnya,
+        nim: nim,
+        nama: nama,
+        matkul: matkul,
+        nilaiTugas: nilaiTugas,
+        nilaiUTS: nilaiUTS,
+        nilaiUAS: nilaiUAS,
+        hadir: hadir
+    };
+
+    daftarMahasiswa.push(mhsBaru);   // simpan ke array
+    idBerikutnya++;                  // id berikutnya naik 1 supaya tidak ada yang sama
+
+    console.log("");
+    console.log("Data berhasil ditambahkan:");
+    tampilkanSatu(mhsBaru);
+}
+
 // ---------- PROGRAM UTAMA (MENU BERULANG) ----------
 // Percobaan Progress 2: menampilkan contoh data supaya fungsi di atas terlihat bekerja
 console.log("Contoh data pertama:");
@@ -93,7 +153,7 @@ do {
 
     switch (pilihan) {
         case "1":
-            console.log("Fitur tambah data belum dibuat (Progress 3).");
+            tambahData();
             break;
         case "2":
             console.log("Fitur tampil semua data belum dibuat (Progress 4).");
