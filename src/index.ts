@@ -1,4 +1,4 @@
-// ====================================================
+ // ====================================================
 // PROGRAM PENILAIAN AKHIR MAHASISWA
 // ====================================================
 import * as readlineSync from "readline-sync"; // untuk membaca ketikan dari keyboard
@@ -72,6 +72,66 @@ function tanyaAngka(pertanyaan: string, min: number, max: number, bulat: boolean
     }
 }
 
+// Fungsi untuk meminta teks dari pengguna, diulang terus kalau kosong
+function tanyaTeks(pertanyaan: string): string {
+    while (true) {
+        const jawaban: string = readlineSync.question(pertanyaan).trim();
+        if (!jawaban) {
+            console.log("Tidak boleh kosong.");
+        } else {
+            return jawaban;
+        }
+    }
+}
+
+// Fungsi untuk mengecek apakah NIM sudah ada di daftar (true kalau sudah ada)
+function nimSudahAda(nim: string): boolean {
+    for (const mhs of daftarMahasiswa) {
+        if (mhs.nim === nim) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Fungsi untuk menambah data mahasiswa baru
+function tambahData(): void {
+    console.log("");
+    console.log("--- TAMBAH DATA MAHASISWA ---");
+
+    // NIM tidak boleh sama dengan data yang sudah ada
+    let nim: string = tanyaTeks("NIM                  : ");
+    while (nimSudahAda(nim)) {
+        console.log("NIM " + nim + " sudah terdaftar, gunakan NIM lain.");
+        nim = tanyaTeks("NIM                  : ");
+    }
+
+    const nama: string = tanyaTeks("Nama                 : ");
+    const matkul: string = tanyaTeks("Mata kuliah         : ");
+    const nilaiTugas: number = tanyaAngka("Nilai tugas (0-100)  : ", 0, 100, false);
+    const nilaiUTS: number = tanyaAngka("Nilai UTS (0-100)    : ", 0, 100, false);
+    const nilaiUAS: number = tanyaAngka("Nilai UAS (0-100)    : ", 0, 100, false);
+    const hadir: number = tanyaAngka("Jumlah hadir (0-" + TOTAL_PERTEMUAN + ")  : ", 0, TOTAL_PERTEMUAN, true);
+
+    const mhsBaru: Mahasiswa = {
+        id: idBerikutnya,
+        nim: nim,
+        nama: nama,
+        matkul: matkul,
+        nilaiTugas: nilaiTugas,
+        nilaiUTS: nilaiUTS,
+        nilaiUAS: nilaiUAS,
+        hadir: hadir
+    };
+
+    daftarMahasiswa.push(mhsBaru);   // simpan ke array
+    idBerikutnya++;                  // id berikutnya naik 1 supaya tidak ada yang sama
+
+    console.log("");
+    console.log("Data berhasil ditambahkan:");
+    tampilkanSatu(mhsBaru);
+}
+
 // ---------- PROGRAM UTAMA (MENU BERULANG) ----------
 // Percobaan Progress 2: menampilkan contoh data supaya fungsi di atas terlihat bekerja
 console.log("Contoh data pertama:");
@@ -93,13 +153,13 @@ do {
 
     switch (pilihan) {
         case "1":
-            console.log("Fitur tambah data belum dibuat (Progress 3).");
+            tambahData();
             break;
         case "2":
-            console.log("Fitur tampil semua data belum dibuat (Progress 4).");
+            tampilkanSemuaData(); // Yang menampilkan semua data dalam tabel
             break;
         case "3":
-            console.log("Fitur detail data belum dibuat (Progress 4).");
+            lihatDetailBerdasarkanId(); // Yang menampilkan detail data berdasarkan ID
             break;
         case "4":
             console.log("Fitur ubah data belum dibuat (Progress 5).");
@@ -160,9 +220,6 @@ function statusMhs(mhs: Mahasiswa): string {
     return (cukupNilai && cukupHadir && cukupUAS) ? "LULUS" : "TIDAK LULUS";
 }
 
-// ============================================================
-// >>> AKHIR BAGIAN ANGGOTA 3
-// ============================================================
 
 // ---------- BLOK 6: FUNGSI TAMPILAN DATA ----------
 // Fungsi dengan parameter (void): mencetak garis pemisah sepanjang "panjang" karakter
@@ -189,17 +246,6 @@ function tampilkanSatu(mhs: Mahasiswa): void {
     console.log("Predikat    : " + tentukanPredikat(nilaiAkhir));
     console.log("Status      : " + statusMhs(mhs));
     tampilkanGaris(40);
-}
-
-// ============================================================
-// >>> BAGIAN ANGGOTA 2 (bagian 2): program utama dan menu berulang
-// >>> Ganti baris [DIISI ANGGOTA 2 - BAGIAN 2] di bawah dengan kode dari file yang sesuai
-// ============================================================
-// [DIISI ANGGOTA 2 - BAGIAN 2]
-
-// --- SEMENTARA (hapus kalau kode Anggota 2 sudah masuk): tampilkan semua data untuk tes ---
-for (const mhs of daftarMahasiswa) {
-    tampilkanSatu(mhs);
 }
 
 // ---------- BLOK 5: FUNGSI PERHITUNGAN ----------
@@ -272,4 +318,77 @@ function hitungRataRata(daftar: Mahasiswa[]): number {
     rata = Math.round(rata);       // dibulatkan
     rata /= 100;                   // dikembalikan lagi
     return rata;
+}
+
+// ---------- BLOK 7: FITUR READ (Progress 4) ----------
+
+// Mencari posisi mahasiswa berdasarkan id memakai findIndex (hasil -1 kalau tidak ada)
+function cariIndexById(id: number): number {
+    return daftarMahasiswa.findIndex((m: Mahasiswa) => m.id === id);   // cari id yang cocok
+}
+
+// Fungsi tanpa parameter dan tanpa return (void): menampilkan semua data dalam tabel
+function tampilkanSemuaData(): void {
+    // Penanganan data kosong: beri pesan lalu keluar dari fungsi
+    if (daftarMahasiswa.length === 0) {
+        console.log("Data masih kosong. Tambah data dulu lewat menu 1.");
+        return;
+    }
+
+    // Judul dan header tabel
+    console.log("");
+    console.log("===== DAFTAR SEMUA MAHASISWA =====");
+    console.log("No | ID | NIM             | Nama                 | Mata Kuliah       | Akhir | Status");
+    tampilkanGaris(95);
+
+    // Pengulangan for biasa: i dipakai sebagai nomor urut tabel
+    for (let i: number = 0; i < daftarMahasiswa.length; i++) {
+        const mhs: Mahasiswa | undefined = daftarMahasiswa[i];   // ambil data pada posisi ke-i
+        if (mhs === undefined) {
+            continue;   // lewati kalau data tidak ada
+        }
+        
+        console.log(
+            String(i + 1).padEnd(2) + " | " +
+            String(mhs.id).padEnd(2) + " | " +
+            mhs.nim.padEnd(15) + " | " +
+            mhs.nama.padEnd(20) + " | " +
+            mhs.matkul.padEnd(17) + " | " +
+            String(nilaiAkhirMhs(mhs)).padEnd(5) + " | " +
+            statusMhs(mhs)
+        );
+    }
+    tampilkanGaris(95);
+
+    // Hitung jumlah yang lulus memakai forEach
+    let jumlahLulus: number = 0;
+    daftarMahasiswa.forEach((mhs: Mahasiswa) => {
+        if (statusMhs(mhs) === "LULUS") {
+            jumlahLulus += 1;   // tambah 1 untuk setiap yang lulus
+        }
+    });
+    console.log("Total data: " + daftarMahasiswa.length + " mahasiswa (lulus: " + jumlahLulus + ")");
+}
+
+// Fungsi tanpa parameter dan tanpa return (void): menampilkan detail satu mahasiswa berdasarkan id
+function lihatDetailBerdasarkanId(): void {
+    // Penanganan data kosong
+    if (daftarMahasiswa.length === 0) {
+        console.log("Data masih kosong. Tidak ada detail yang bisa ditampilkan.");
+        return;
+    }
+
+    // Minta id; tanyaAngka sudah menolak input kosong, huruf, dan angka berkoma
+    const id: number = tanyaAngka("Masukkan ID mahasiswa: ", 1, 999999, true);
+
+    // Cari posisi data dengan findIndex
+    const posisi: number = cariIndexById(id);
+    // Ambil data pada posisi tersebut ...
+    const mhs: Mahasiswa | undefined = daftarMahasiswa[posisi];
+
+    if (posisi === -1 || mhs === undefined) {
+       console.log ("Data mahasiswa dengan ID " + id + " tidak ditemukan." );
+    } else {
+        tampilkanSatu(mhs);
+    }
 }
