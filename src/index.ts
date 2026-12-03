@@ -248,10 +248,6 @@ function tampilkanSatu(mhs: Mahasiswa): void {
     tampilkanGaris(40);
 }
 
-for (const mhs of daftarMahasiswa) {
-    tampilkanSatu(mhs);
-}
-
 // ---------- BLOK 5: FUNGSI PERHITUNGAN ----------
 // Fungsi untuk menghitung nilai akhir (mengembalikan hasil hitung)
 function hitungNilaiAkhir(tugas: number, uts: number, uas: number): number {
