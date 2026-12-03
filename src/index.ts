@@ -76,7 +76,7 @@ function tanyaAngka(pertanyaan: string, min: number, max: number, bulat: boolean
 function tanyaTeks(pertanyaan: string): string {
     while (true) {
         const jawaban: string = readlineSync.question(pertanyaan).trim();
-        if (jawaban === "") {
+        if (!jawaban) {
             console.log("Tidak boleh kosong.");
         } else {
             return jawaban;
@@ -391,8 +391,8 @@ function lihatDetailBerdasarkanId(): void {
     const mhs: Mahasiswa | undefined = daftarMahasiswa[posisi];
 
     if (posisi === -1 || mhs === undefined) {
-
+       console.log ("Data mahasiswa dengan ID " + id + " tidak ditemukan." );
     } else {
         tampilkanSatu(mhs);
     }
-}   
+}
