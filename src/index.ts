@@ -469,15 +469,47 @@ function ubahData(): void {
     tampilkanSatu(daftarMahasiswa[posisi]);
 }
 
-function hapusData() {
-    const id = Number(prompt("Masukkan ID data yang ingin dihapus: "));
-    const index = daftarMahasiswa.findIndex(item => item.id === id);
+function hapusData(): void {
+    console.log("");
+    console.log("--- HAPUS DATA MAHASISWA ---");
 
-    if (index === -1) {
-        console.log(`Data dengan ID ${id} tidak ditemukan.`);
+    // Cek apakah data mahasiswa tersedia
+    if (daftarMahasiswa.length === 0) {
+        console.log("Data masih kosong. Tidak ada data yang bisa dihapus.");
         return;
     }
 
-    daftarMahasiswa.splice(index, 1);
-    console.log(`Data dengan ID ${id} berhasil dihapus.`);
+    // Meminta ID mahasiswa yang ingin dihapus
+    const id: number = tanyaAngka("Masukkan ID mahasiswa yang ingin dihapus: ", 1, 999999, true);
+
+    // Mencari posisi mahasiswa berdasarkan ID
+    const posisi: number = cariIndexById(id);
+
+    // Mengecek apakah ID ditemukan
+    if (posisi === -1) {
+        console.log("Data mahasiswa dengan ID " + id + " tidak ditemukan.");
+        return;
+    }
+
+    // Mengambil data mahasiswa yang akan dihapus
+    const mhs: Mahasiswa | undefined = daftarMahasiswa[posisi];
+
+    if (mhs === undefined) {
+        console.log("Data mahasiswa tidak ditemukan.");
+        return;
+    }
+
+    // Menampilkan data yang akan dihapus
+    console.log("\nData mahasiswa yang akan dihapus:");
+    tampilkanSatu(mhs);
+
+    // Minta konfirmasi sebelum menghapus
+    const konfirmasi: string = tanyaTeks("Yakin ingin menghapus data ini? (y/n): ").toLowerCase();
+
+    if (konfirmasi === "y") {
+        daftarMahasiswa.splice(posisi, 1);   // hapus 1 data pada posisi tersebut
+        console.log("\nData mahasiswa dengan ID " + id + " berhasil dihapus!");
+    } else {
+        console.log("\nPenghapusan dibatalkan.");
+    }
 }
