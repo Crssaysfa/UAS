@@ -165,7 +165,7 @@ do {
             ubahData(); // Yang mengubah data mahasiswa
             break;
         case "5":
-            console.log("Fitur hapus data belum dibuat (Progress 5).");
+            hapusData(); 
             break;
         case "6":
             console.log("Fitur cari data belum dibuat (Progress 6).");
@@ -467,4 +467,17 @@ function ubahData(): void {
     console.log("\nData mahasiswa berhasil diubah!");
     console.log("Data setelah diubah:");
     tampilkanSatu(daftarMahasiswa[posisi]);
+}
+
+function hapusData() {
+    const id = Number(prompt("Masukkan ID data yang ingin dihapus: "));
+    const index = daftarMahasiswa.findIndex(item => item.id === id);
+
+    if (index === -1) {
+        console.log(`Data dengan ID ${id} tidak ditemukan.`);
+        return;
+    }
+
+    daftarMahasiswa.splice(index, 1);
+    console.log(`Data dengan ID ${id} berhasil dihapus.`);
 }
