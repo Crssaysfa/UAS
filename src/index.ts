@@ -162,7 +162,7 @@ do {
             lihatDetailBerdasarkanId(); // Yang menampilkan detail data berdasarkan ID
             break;
         case "4":
-            console.log("Fitur ubah data belum dibuat (Progress 5).");
+            ubahData(); // Yang mengubah data mahasiswa
             break;
         case "5":
             console.log("Fitur hapus data belum dibuat (Progress 5).");
@@ -391,8 +391,80 @@ function lihatDetailBerdasarkanId(): void {
     const mhs: Mahasiswa | undefined = daftarMahasiswa[posisi];
 
     if (posisi === -1 || mhs === undefined) {
-
+        console.log("Data mahasiswa tidak ditemukan.");
     } else {
         tampilkanSatu(mhs);
     }
 }   
+
+// ---------- FITUR UPDATE: UBAH DATA MAHASISWA ----------
+
+function ubahData(): void {
+    console.log("");
+    console.log("--- UBAH DATA MAHASISWA ---");
+
+    // Cek apakah data mahasiswa tersedia
+    if (daftarMahasiswa.length === 0) {
+        console.log("Data masih kosong. Tidak ada data yang bisa diubah.");
+        return;
+    }
+
+    // Meminta ID mahasiswa yang ingin diubah
+    const id: number = tanyaAngka("Masukkan ID mahasiswa yang ingin diubah: ", 1, 999999, true);
+
+    // Mencari posisi mahasiswa berdasarkan ID
+    const posisi: number = cariIndexById(id);
+
+    // Mengecek apakah ID ditemukan
+    if (posisi === -1) {
+        console.log("Data mahasiswa dengan ID " + id + " tidak ditemukan.");
+        return;
+    }
+
+    // Mengambil data mahasiswa yang akan diubah
+    const mhs: Mahasiswa | undefined = daftarMahasiswa[posisi];
+
+    if (mhs === undefined) {
+        console.log("Data mahasiswa tidak ditemukan.");
+        return;
+    }
+
+    // Menampilkan data lama sebelum diubah
+    console.log("\nData mahasiswa sebelum diubah:");
+    tampilkanSatu(mhs);
+
+    console.log("\nMasukkan data mahasiswa yang baru:");
+
+    // Meminta data baru dari pengguna
+    let nimBaru: string = tanyaTeks("NIM baru                 : ");
+
+    // Memastikan NIM baru tidak sama dengan NIM mahasiswa lain
+    while (daftarMahasiswa.some((data, i) => data.nim === nimBaru && i !== posisi)) {
+        console.log("NIM sudah digunakan mahasiswa lain, gunakan NIM berbeda.");
+        nimBaru = tanyaTeks("NIM baru                 : ");
+    }
+
+    const namaBaru: string = tanyaTeks("Nama baru                : ");
+    const matkulBaru: string = tanyaTeks("Mata kuliah baru         : ");
+    const nilaiTugasBaru: number = tanyaAngka("Nilai tugas baru (0-100) : ", 0, 100, false);
+    const nilaiUTSBaru: number = tanyaAngka("Nilai UTS baru (0-100)   : ", 0, 100, false);
+    const nilaiUASBaru: number = tanyaAngka("Nilai UAS baru (0-100)   : ", 0, 100, false);
+    const hadirBaru: number = tanyaAngka("Jumlah hadir baru (0-" + TOTAL_PERTEMUAN + "): ", 0, TOTAL_PERTEMUAN, true);
+
+    // Mengubah data lama menjadi data baru
+    daftarMahasiswa[posisi] = {
+        id: mhs.id,
+        nim: nimBaru,
+        nama: namaBaru,
+        matkul: matkulBaru,
+        nilaiTugas: nilaiTugasBaru,
+        nilaiUTS: nilaiUTSBaru,
+        nilaiUAS: nilaiUASBaru,
+        hadir: hadirBaru
+    };
+
+    // Menampilkan hasil perubahan
+    console.log("\nData mahasiswa berhasil diubah!");
+    console.log("Data setelah diubah:");
+    tampilkanSatu(daftarMahasiswa[posisi]);
+}
