@@ -168,7 +168,7 @@ do {
             hapusData(); 
             break;
         case "6":
-            console.log("Fitur cari data belum dibuat (Progress 6).");
+            cariData();
             break;
         case "0":
             console.log("Terima kasih, program selesai.");
@@ -512,4 +512,41 @@ function hapusData(): void {
     } else {
         console.log("\nPenghapusan dibatalkan.");
     }
+}
+
+// ---------- FITUR CARI DATA (Progress 6) ----------
+
+// Mengecek apakah satu mahasiswa cocok dengan kata yang dicari (true kalau cocok)
+function cocokDenganKata(mhs: Mahasiswa, kata: string): boolean {
+    const kataKecil: string = kata.toLowerCase();   // ubah kata yang dicari jadi huruf kecil semua
+
+    const cocokNama: boolean = mhs.nama.toLowerCase().includes(kataKecil);
+    const cocokNim: boolean = mhs.nim.includes(kata);
+    const cocokMatkul: boolean = mhs.matkul.toLowerCase().includes(kataKecil);
+
+    return cocokNama || cocokNim || cocokMatkul;
+}
+
+// Fungsi untuk mencari data mahasiswa berdasarkan nama, NIM, atau mata kuliah
+function cariData(): void {
+    // Penanganan data kosong
+    if (daftarMahasiswa.length === 0) {
+        console.log("Data masih kosong. Tambah data dulu lewat menu 1.");
+        return;
+    }
+
+    console.log("");
+    console.log("--- CARI DATA MAHASISWA ---");
+    const kata: string = tanyaTeks("Masukkan nama / NIM / mata kuliah: ");
+
+    // Kumpulkan semua mahasiswa yang cocok ke array baru
+    const hasil: Mahasiswa[] = daftarMahasiswa.filter((mhs: Mahasiswa) => cocokDenganKata(mhs, kata));
+
+    if (hasil.length === 0) {
+        console.log("Data dengan kata \"" + kata + "\" tidak ditemukan.");
+        return;
+    }
+
+    console.log("");
+    console.log("Ditemukan " + hasil.length + " data:");
 }
