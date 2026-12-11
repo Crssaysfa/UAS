@@ -549,4 +549,7 @@ function cariData(): void {
 
     console.log("");
     console.log("Ditemukan " + hasil.length + " data:");
+    for (const mhs of hasil) {
+        tampilkanSatu(mhs);
+    }
 }
